@@ -61,6 +61,7 @@
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
     } catch (ignore) {}
+    setSub("Enter the class teacher password to view charts across MRJ learning apps.");
     renderLogin();
   }
 
@@ -101,6 +102,7 @@
         return { ok: false, message: (listRes && listRes.message) || "Wrong password." };
       }
       saveSession();
+      setSub("Signed in on this browser. Pick a student.");
       return { ok: true, students: listRes.students || [] };
     });
   }
@@ -140,6 +142,11 @@
     card.appendChild(btn);
     root.appendChild(card);
     pwInput.focus();
+  }
+
+  function setSub(text) {
+    var sub = document.getElementById("td-sub");
+    if (sub) sub.textContent = text;
   }
 
   function renderClass(students) {
