@@ -18,9 +18,19 @@
   var root = document.getElementById("td-root");
   var state = { teacherSecret: "", app: "word-master" };
 
+  // Keep the teacher unlock for the whole browser, not one tab: localStorage, not
+  // sessionStorage, so opening the dashboard in a new tab or restarting the browser
+  // does not ask again. An old sessionStorage value is moved over once.
   function loadSession() {
     try {
-      var raw = sessionStorage.getItem(SESSION_KEY);
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) {
+        raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) {
+          localStorage.setItem(SESSION_KEY, raw);
+          sessionStorage.removeItem(SESSION_KEY);
+        }
+      }
       if (!raw) return;
       var parsed = JSON.parse(raw);
       if (parsed && parsed.teacherSecret) {
@@ -30,17 +40,27 @@
   }
 
   function saveSession() {
-    sessionStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({
-        teacherSecret: state.teacherSecret,
-      })
-    );
+    try {
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          teacherSecret: state.teacherSecret,
+        })
+      );
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch (ignore) {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ teacherSecret: state.teacherSecret }));
+      } catch (ignore2) {}
+    }
   }
 
   function clearSession() {
     state = { teacherSecret: "", app: "word-master" };
-    sessionStorage.removeItem(SESSION_KEY);
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch (ignore) {}
     renderLogin();
   }
 
